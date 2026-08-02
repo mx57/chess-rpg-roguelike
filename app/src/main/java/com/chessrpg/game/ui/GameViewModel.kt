@@ -11,9 +11,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.chessrpg.game.engine.Assistant
 
 @HiltViewModel
 class GameViewModel @Inject constructor(
@@ -29,6 +31,10 @@ class GameViewModel @Inject constructor(
 
     private val _selectedPosition = MutableStateFlow<Position?>(null)
     val selectedPosition: StateFlow<Position?> = _selectedPosition.asStateFlow()
+
+    val assistantAdvice: StateFlow<String> = engine.gameState
+        .map { Assistant.generateAdvice(it) }
+        .stateIn(viewModelScope, SharingStarted.Lazily, "Ожидание...")
 
     fun startNewGame() {
         engine.startNewGame(System.currentTimeMillis())

@@ -5,8 +5,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +37,7 @@ fun GameScreen(
     val gameState by viewModel.gameState.collectAsState()
     val validMoves by viewModel.validMoves.collectAsState()
     val selectedPos by viewModel.selectedPosition.collectAsState()
+    val assistantAdvice by viewModel.assistantAdvice.collectAsState()
 
     LaunchedEffect(Unit) {
         if (gameState == null) {
@@ -63,6 +70,8 @@ fun GameScreen(
                 }
             } else {
                  PlayerStats(gameState!!.player)
+                 Spacer(modifier = Modifier.height(8.dp))
+                 AssistantView(assistantAdvice)
             }
         }
     }
@@ -70,22 +79,77 @@ fun GameScreen(
 
 @Composable
 fun GameHeader(gameState: GameState) {
-    Row(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
-        Text("Floor: ${gameState.floor}", color = MaterialTheme.colorScheme.tertiary)
-        Text("Turn: ${gameState.turn}", color = MaterialTheme.colorScheme.secondary)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text("Этаж: ${gameState.floor}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text("Ход: ${gameState.turn}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary)
+        }
     }
 }
 
 @Composable
 fun PlayerStats(player: Piece) {
-    Column(modifier = Modifier.padding(16.dp)) {
-        Text("HP: ${player.stats.currentHp} / ${player.stats.maxHp}", color = Color.Green, fontWeight = FontWeight.Bold)
-        Text("ATK: ${player.stats.attack} | DEF: ${player.stats.defense} | SPD: ${player.stats.speed}", color = Color.White)
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text("Герой", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("HP: ${player.stats.currentHp}/${player.stats.maxHp}", color = if (player.stats.currentHp <= player.stats.maxHp * 0.3) Color.Red else Color.Green, fontWeight = FontWeight.Bold)
+                Text("ATK: ${player.stats.attack}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("DEF: ${player.stats.defense}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("SPD: ${player.stats.speed}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+fun AssistantView(advice: String) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = if (advice.contains("ВНИМАНИЕ") || advice.contains("Осторожно")) Icons.Filled.Warning else Icons.Filled.Info,
+                contentDescription = "Assistant",
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(40.dp)
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Column {
+                Text(
+                    text = "Ассистент",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
+                )
+                Text(
+                    text = advice,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+        }
     }
 }
 
